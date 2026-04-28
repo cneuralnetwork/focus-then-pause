@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A liquid-glass Pomodoro timer with tasks and local Spotify controls.">
+  <meta name="theme-color" content="#07110f">
+  <title>Pomodoro Studio - Focus Timer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header" aria-label="Application header">
+      <div>
+        <p class="eyebrow">Pomodoro Studio</p>
+        <h1>Focus, then <span>pause.</span></h1>
+      </div>
+      <div class="header-actions">
+        <div class="session-pill" aria-live="polite">
+          <span id="sessionCount">0</span>
+          <span>focus sessions</span>
+        </div>
+        <button class="icon-button theme-toggle" id="themeToggleButton" type="button" aria-label="Switch to light mode" title="Toggle theme">
+          <span id="themeToggleLabel">LT</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="main-stack">
+      <section class="panel timer-panel" aria-labelledby="timerTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Current mode</p>
+            <h2 id="timerTitle">Focus Timer</h2>
+          </div>
+          <button class="text-button focus-mode-button" id="focusModeButton" type="button" aria-pressed="false">Focus view</button>
+        </div>
+
+        <div class="mode-selector" role="tablist" aria-label="Timer mode">
+          <button class="mode-button active" type="button" data-mode="focus" role="tab" aria-selected="true">Focus</button>
+          <button class="mode-button" type="button" data-mode="short" role="tab" aria-selected="false">Short Break</button>
+          <button class="mode-button" type="button" data-mode="long" role="tab" aria-selected="false">Long Break</button>
+        </div>
+
+        <div class="timer-stage" aria-live="polite">
+          <svg class="progress-ring" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="progress-track" cx="130" cy="130" r="112"></circle>
+            <circle class="progress-value" id="progressCircle" cx="130" cy="130" r="112"></circle>
+          </svg>
+          <div class="time-display">
+            <span id="timeDisplay">25:00</span>
+            <p id="modeHint">Ready for focused work</p>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="Timer controls">
+          <button class="primary-button" id="startButton" type="button">Start</button>
+          <button class="secondary-button" id="pauseButton" type="button">Pause</button>
+          <button class="secondary-button" id="resetButton" type="button">Reset</button>
+        </div>
+
+        <div class="suggestion" id="suggestionBox" hidden>
+          <p id="suggestionText">Short break suggested.</p>
+          <button id="suggestionButton" type="button">Use suggestion</button>
+        </div>
+
+        <div class="cycle-meter" aria-label="Focus cycle progress">
+          <span class="cycle-dot" data-cycle="1"></span>
+          <span class="cycle-dot" data-cycle="2"></span>
+          <span class="cycle-dot" data-cycle="3"></span>
+          <span class="cycle-dot" data-cycle="4"></span>
+          <p id="cycleLabel">0 of 4 before a long break</p>
+        </div>
+      </section>
+
+      <section class="panel tools-panel" aria-labelledby="toolsPanelTitle">
+        <div class="panel-heading compact-heading">
+          <div>
+            <p class="eyebrow">Preferences</p>
+            <h2 id="toolsPanelTitle">Studio controls</h2>
+          </div>
+        </div>
+        <div class="timer-tools" aria-label="Timer options">
+          <section class="tool-card" aria-labelledby="durationSettingsTitle">
+            <div>
+              <p class="eyebrow">Lengths</p>
+              <h3 id="durationSettingsTitle">Timer setup</h3>
+            </div>
+            <form class="duration-form" id="durationSettingsForm">
+              <label>
+                <span>Focus</span>
+                <input id="focusDurationInput" type="number" min="1" max="180" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span>Short</span>
+                <input id="shortDurationInput" type="number" min="1" max="60" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span>Long</span>
+                <input id="longDurationInput" type="number" min="1" max="90" step="1" inputmode="numeric">
+              </label>
+              <button class="secondary-button" type="submit">Save lengths</button>
+            </form>
+          </section>
+
+          <section class="tool-card" aria-labelledby="ambientSoundTitle">
+            <div>
+              <p class="eyebrow">Ambient</p>
+              <h3 id="ambientSoundTitle">Sound bed</h3>
+            </div>
+            <div class="ambient-controls">
+              <label class="sr-only" for="ambientSoundSelect">Ambient sound</label>
+              <select id="ambientSoundSelect">
+                <option value="rain">Rain</option>
+                <option value="brown">Brown noise</option>
+                <option value="cafe">Cafe hum</option>
+              </select>
+              <button class="secondary-button" id="ambientToggleButton" type="button" aria-pressed="false">Start sound</button>
+            </div>
+          </section>
+
+          <section class="tool-card" aria-labelledby="notificationSettingsTitle">
+            <div>
+              <p class="eyebrow">Alerts</p>
+              <h3 id="notificationSettingsTitle">Timer alerts</h3>
+            </div>
+            <button class="secondary-button" id="notificationToggleButton" type="button" aria-pressed="false">Enable alerts</button>
+            <p class="tool-status" id="notificationStatus">Browser alerts off</p>
+          </section>
+        </div>
+      </section>
+      </div>
+
+      <div class="side-stack">
+        <section class="panel spotify-panel" aria-labelledby="spotifyTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Local Spotify</p>
+              <h2 id="spotifyTitle">Now Playing</h2>
+            </div>
+            <span class="spotify-status" id="spotifyStatus">Bridge offline</span>
+          </div>
+
+          <div class="spotify-card">
+            <div class="spotify-art" id="spotifyArt" aria-hidden="true">SP</div>
+            <div class="spotify-meta">
+              <p class="spotify-track" id="spotifyTrack">No track detected</p>
+              <p class="spotify-artist" id="spotifyArtist">Start the local bridge to connect Spotify.</p>
+              <p class="spotify-album" id="spotifyAlbum">python3 spotify_bridge.py</p>
+            </div>
+          </div>
+
+          <div class="spotify-controls" aria-label="Spotify controls">
+            <button class="secondary-button media-button" id="spotifyPreviousButton" type="button" aria-label="Previous track" title="Previous track" disabled></button>
+            <button class="primary-button media-button media-button-main" id="spotifyPlayPauseButton" type="button" aria-label="Play" title="Play" disabled></button>
+            <button class="secondary-button media-button" id="spotifyNextButton" type="button" aria-label="Next track" title="Next track" disabled></button>
+          </div>
+
+          <button class="text-button media-button spotify-refresh" id="spotifyRefreshButton" type="button" aria-label="Refresh Spotify" title="Refresh Spotify"></button>
+        </section>
+
+        <section class="panel todo-panel" aria-labelledby="todoTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Today</p>
+              <h2 id="todoTitle">Tasks</h2>
+            </div>
+            <span class="remaining-count" id="remainingCount">0 left</span>
+          </div>
+
+          <form class="task-form" id="taskForm" autocomplete="off">
+            <label class="sr-only" for="taskInput">Add a task</label>
+            <input id="taskInput" type="text" placeholder="Add a focused task" maxlength="120">
+            <button class="add-button" type="submit">Add</button>
+          </form>
+
+          <ul class="task-list" id="taskList" aria-label="Task list"></ul>
+
+          <div class="empty-state" id="emptyState">
+            <p>No tasks yet. Add one thing worth finishing.</p>
+          </div>
+
+          <div class="todo-footer">
+            <button class="text-button" id="clearCompletedButton" type="button">Clear completed</button>
+          </div>
+        </section>
+
+        <section class="panel stats-panel" aria-labelledby="statsTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Progress</p>
+              <h2 id="statsTitle">Stats</h2>
+            </div>
+            <span class="stats-date" id="statsDateLabel">Today</span>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="stat-card stat-card-primary">
+              <p>Focused today</p>
+              <div>
+                <span id="todayFocusMinutes">0</span>
+                <small>min</small>
+              </div>
+            </article>
+            <article class="stat-card">
+              <p>Tasks done</p>
+              <span id="todayCompletedTasks">0</span>
+            </article>
+            <article class="stat-card">
+              <p>Day streak</p>
+              <span id="currentStreak">0</span>
+            </article>
+          </div>
+
+          <div class="metric-board" aria-label="Daily progress">
+            <div class="metric-row">
+              <div>
+                <span>Focus goal</span>
+                <strong id="focusGoalText">0 / 120 min</strong>
+              </div>
+              <div class="metric-bar" aria-hidden="true">
+                <span id="focusGoalFill"></span>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div>
+                <span>Task completion</span>
+                <strong id="taskCompletionText">0%</strong>
+              </div>
+              <div class="metric-bar" aria-hidden="true">
+                <span id="taskCompletionFill"></span>
+              </div>
+            </div>
+
+            <div class="session-strip">
+              <div>
+                <span>Focus sessions</span>
+                <strong id="todaySessionCount">0 today</strong>
+              </div>
+              <div class="session-dots" id="todaySessionDots" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <aside class="mini-timer" id="miniTimer" aria-label="Mini timer" hidden>
+    <div>
+      <p id="miniTimerMode">Focus</p>
+      <strong id="miniTimerTime">25:00</strong>
+    </div>
+    <button class="media-button mini-action" id="miniTimerToggleButton" type="button" aria-label="Start timer" title="Start timer"></button>
+    <button class="media-button mini-action" id="miniTimerResetButton" type="button" aria-label="Reset timer" title="Reset timer"></button>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
